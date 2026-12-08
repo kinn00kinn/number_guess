@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildOpponentHandView, buildPublicPlayers, cardRank, getAllowedGuesses, isValidGuessValue, isValidGuestId, sortCards } from './gameLogic.js';
+import { buildOpponentHandView, buildPublicPlayers, cardRank, getAllowedGuesses, isValidGuessValue, isValidGuestId, resolveMissedAttack, sortCards } from './gameLogic.js';
 
 const card = (color, number, isOpen, id) => ({ color, number, isOpen, id });
 
@@ -95,4 +95,34 @@ test('candidate filtering rejects values that cannot fit the whole sorted hand',
     targetCardId: 'target', failedGuessesByCard: {},
   });
   assert.deepEqual(allowed, [0,1,2,3,4,5,6,7,8]);
+});
+
+test('miss with a drawn card reveals only that card and inserts it in sorted order', () => {
+  const hand = [card('black', 4, false, 'a'), card('white', 8, false, 'b')];
+  const state = { drawnCard: card('white', 4, false, 'drawn') };
+  assert.equal(resolveMissedAttack(state, hand), false);
+  assert.equal(state.drawnCard, null);
+  assert.deepEqual(hand.map(c => [c.id, c.isOpen]), [['a', false], ['drawn', true], ['b', false]]);
+});
+
+test('the last card drawn from the deck is still the stake, not an existing card', () => {
+  const hand = [card('black', 0, false, 'a')];
+  const state = { deck: [], drawnCard: card('white', 11, false, 'last') };
+  assert.equal(resolveMissedAttack(state, hand), false);
+  assert.deepEqual(hand.map(c => [c.id, c.isOpen]), [['a', false], ['last', true]]);
+});
+
+test('when no card was drawn, each miss opens the leftmost closed card without duplication', () => {
+  const hand = [card('black', 0, true, 'open'), card('white', 3, false, 'a'), card('black', 7, false, 'b')];
+  const state = { drawnCard: null };
+  assert.equal(resolveMissedAttack(state, hand), false);
+  assert.deepEqual(hand.map(c => [c.id, c.isOpen]), [['open', true], ['a', true], ['b', false]]);
+  assert.equal(resolveMissedAttack(state, hand), true);
+  assert.equal(hand.length, 3);
+  assert.ok(hand.every(c => c.isOpen));
+});
+
+test('a miss exposing the final closed card causes defeat', () => {
+  const hand = [card('black', 0, true, 'a'), card('white', 5, false, 'b')];
+  assert.equal(resolveMissedAttack({ drawnCard: null }, hand), true);
 });

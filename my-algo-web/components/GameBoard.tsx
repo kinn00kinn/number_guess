@@ -46,6 +46,7 @@ export default function GameBoard({
   const opponent = gameState.players?.find((p) => p.id !== gameState.me.id);
   const opponentName = opponent?.name || "Opponent";
   const isCpu = opponent?.isCpu || opponentName === "CPU";
+  const usingHandCard = gameState.phase === "playing" && gameState.deckCount === 0 && !gameState.drawnCard;
 
   return (
     <main className="flex-1 flex flex-col justify-between py-4 relative overflow-hidden">
@@ -174,6 +175,13 @@ export default function GameBoard({
             )}
           </div>
         </div>
+        {usingHandCard && (
+          <p className="px-4 text-center text-xs font-medium text-slate-600">
+            {isMyTurn
+              ? (lang === "ja" ? "山札なし：外すと自分の左端の伏せカードが公開されます。" : "Empty deck: a miss reveals your leftmost closed card.")
+              : (lang === "ja" ? "山札なし：相手は手札を使って攻撃します。" : "Empty deck: the opponent attacks using their hand.")}
+          </p>
+        )}
       </div>
 
       <div className="flex-1 flex flex-col justify-start items-center pt-2 relative">

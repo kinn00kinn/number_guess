@@ -118,3 +118,22 @@ export function buildPublicPlayers(players) {
     isCpu: player.isCpu,
   }));
 }
+
+/**
+ * Apply the miss penalty. When no card was drawn, use the leftmost closed
+ * card in the already sorted hand. Returns true if the attacker has lost.
+ * @param {{drawnCard: {color:'black'|'white',number:number,isOpen:boolean,id:string}|null}} state
+ * @param {Array<{color:'black'|'white',number:number,isOpen:boolean,id:string}>} hand
+ */
+export function resolveMissedAttack(state, hand) {
+  if (state.drawnCard) {
+    state.drawnCard.isOpen = true;
+    hand.push(state.drawnCard);
+    sortCards(hand);
+    state.drawnCard = null;
+  } else {
+    const stake = hand.find((card) => !card.isOpen);
+    if (stake) stake.isOpen = true;
+  }
+  return hand.every((card) => card.isOpen);
+}

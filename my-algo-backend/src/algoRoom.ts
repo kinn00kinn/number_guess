@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { buildOpponentHandView, buildPublicPlayers, getAllowedGuesses, isValidGuestId, isValidGuessValue, sortCards } from "./gameLogic.js";
+import { buildOpponentHandView, buildPublicPlayers, getAllowedGuesses, isValidGuestId, isValidGuessValue, resolveMissedAttack, sortCards } from "./gameLogic.js";
 
 type CardColor = "black" | "white";
 
@@ -239,6 +239,7 @@ export class AlgoRoom extends DurableObject {
         deckCount: this.state.deck.length,
         ratingUpdates: this.state.ratingUpdates,
         canStay:
+          this.state.phase === "playing" &&
           this.state.turnPlayerId === playerId &&
           this.state.turnHasSuccessfulAttack,
       });
@@ -363,6 +364,7 @@ export class AlgoRoom extends DurableObject {
   }
 
   async handleAttack(attackerId: string, targetCardId: unknown, guess: unknown) {
+    if (this.state.phase !== "playing" || this.state.turnPlayerId !== attackerId) return;
     if (typeof targetCardId !== "string" || !isValidGuessValue(guess)) {
       this.broadcastState();
       return;
@@ -426,15 +428,15 @@ export class AlgoRoom extends DurableObject {
     misses.add(guessedNumber);
     this.failedGuesses[targetCardId] = [...misses].sort((a, b) => a - b);
 
-    if (this.state.drawnCard) {
-      this.state.drawnCard.isOpen = true;
-      this.insertDrawnCardToHand(attackerId);
+    if (resolveMissedAttack(this.state, attacker.hand)) {
+      await this.finishGame(opponent.id);
+      return;
     }
     await this.changeTurn();
   }
 
   async handleStay(playerId: string) {
-    if (!this.state.turnHasSuccessfulAttack) {
+    if (this.state.phase !== "playing" || this.state.turnPlayerId !== playerId || !this.state.turnHasSuccessfulAttack) {
       this.broadcastState();
       return;
     }

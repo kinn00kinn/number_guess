@@ -84,7 +84,7 @@ export default function RulesPage() {
                 <div>
                   <h4 className="font-bold text-slate-800">カードを引く</h4>
                   <p className="text-sm text-slate-600 mt-1">
-                    自分のターンになったら、山札からカードを1枚引きます。
+                    自分のターンになったら、山札からカードを1枚引きます（自動）。
                   </p>
                 </div>
               </div>
@@ -94,7 +94,7 @@ export default function RulesPage() {
                 <div>
                   <h4 className="font-bold text-slate-800">攻撃（推理）する</h4>
                   <p className="text-sm text-slate-600 mt-1">
-                    引いたカードを手札に加える前に、そのカードを使って相手の伏せカードを1枚指定し、数字を宣言します。
+                    引いたカードを手札に加える前に、そのカードを使って相手の伏せカードを1枚指定し、数字を宣言します。最初の攻撃に成功するまではパスできません。
                   </p>
                 </div>
               </div>
@@ -124,6 +124,10 @@ export default function RulesPage() {
                 </div>
               </div>
             </div>
+          </Section>
+          <Section title="山札がなくなった場合">
+            <p>引けるカードがなくなっても対戦は続きます。Binarilyでは、自分の左端の伏せカードを自動的に攻撃用カードとします。</p>
+            <p>攻撃に失敗すると、そのカードを公開します。自分のすべてのカードが公開された場合は相手の勝利です。攻撃に成功した場合は、続けて攻撃するか、カードを伏せたままステイできます。</p>
           </Section>
         </div>
       </div>

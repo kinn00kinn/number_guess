@@ -113,7 +113,7 @@ export default function Home() {
     }
   }, [gameState?.phase]);
 
-  const isMyTurn = gameState?.turnPlayerId === gameState?.me.id;
+  const isMyTurn = gameState?.phase === "playing" && gameState.turnPlayerId === gameState.me.id;
 
   const handleCardClick = useCallback(
     (cardId: string) => {
